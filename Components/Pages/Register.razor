@@ -1,0 +1,56 @@
+@page "/register"
+@inject AppDb Db
+@inject NavigationManager Nav
+
+<div class="auth-page">
+<h1>Create account</h1>
+<EditForm Model="Model" FormName="register" OnValidSubmit="Submit">
+    <DataAnnotationsValidator /><ValidationSummary />
+    <label>Full name <InputText @bind-Value="Model!.FullName" /></label>
+    <label>Email <InputText type="email" @bind-Value="Model.Email" /></label>
+    <label>Password <InputText type="password" @bind-Value="Model.Password" /></label>
+    <button>Register</button>
+</EditForm>
+<p class="error">@error</p>
+</div>
+
+@code {
+    [CascadingParameter] HttpContext Http { get; set; } = default!;
+    [SupplyParameterFromForm] Input? Model { get; set; }
+    string? error;
+    protected override void OnInitialized() => Model ??= new();
+
+    class PasswordRulesAttribute : ValidationAttribute
+    {
+        protected override ValidationResult? IsValid(object? value, ValidationContext context)
+        {
+            var p = value as string ?? "";
+            if (p.Length < 8) return new ValidationResult("Password must be at least 8 characters.");
+            if (!p.Any(char.IsUpper)) return new ValidationResult("Password must contain an uppercase letter.");
+            if (!p.Any(char.IsLower)) return new ValidationResult("Password must contain a lowercase letter.");
+            if (!p.Any(char.IsDigit)) return new ValidationResult("Password must contain a number.");
+            if (!p.Any(c => !char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c))) return new ValidationResult("Password must contain a special character.");
+            return ValidationResult.Success;
+        }
+    }
+    async Task Submit()
+    {
+        var email = Model!.Email.Trim().ToLowerInvariant();
+        // make sure the email is not already taken already by another user
+        if (await Db.Users.AnyAsync(u => u.Email == email)) { error = "That email is already registered."; return; }
+        var user = new User { FullName = Model.FullName.Trim(), Email = email };
+        user.PasswordHash = new PasswordHasher<User>().HashPassword(user, Model.Password);
+        Db.Users.Add(user);
+        await Db.SaveChangesAsync();
+        await Auth.SignIn(Http, user);
+        Nav.NavigateTo("/");
+    }
+
+    class Input
+    {
+        [Required, StringLength(100)] public string FullName { get; set; } = "";
+        [Required, EmailAddress, StringLength(200)] public string Email { get; set; } = "";
+        [Required, PasswordRules]
+        public string Password { get; set; } = "";
+    }
+}

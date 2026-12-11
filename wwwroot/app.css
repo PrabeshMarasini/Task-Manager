@@ -1,0 +1,228 @@
+body {
+    margin: 0;
+    font: 16px/1.5 "Segoe UI", sans-serif;
+    background: #f3f6f8;
+    color: #17242d
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 12px 24px;
+    background: #134e5e;
+    color: #fff
+}
+
+header a {
+    color: #fff
+}
+
+header form {
+    margin: 0;
+    display: flex;
+    gap: 12px;
+    align-items: center
+}
+
+.brand {
+    font-weight: 700;
+    text-decoration: none
+}
+
+main {
+    max-width: 1040px;
+    margin: auto;
+    padding: 24px
+}
+
+label {
+    display: block;
+    margin: 12px 0
+}
+
+input:not([type=checkbox]),
+select,
+textarea {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    padding: 8px;
+    box-sizing: border-box;
+    font: inherit;
+    border: 1px solid #b9c8cf;
+    border-radius: 6px
+}
+
+button,
+.button {
+    display: inline-block;
+    background: #1b7f79;
+    color: #fff;
+    border: 1px solid #1b7f79;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer
+}
+
+button:hover,
+.button:hover {
+    filter: brightness(1.12)
+}
+
+.outline {
+    background: #fff;
+    color: #1b7f79;
+    padding: 4px 14px
+}
+
+.danger {
+    background: #a62b2b;
+    border-color: #a62b2b
+}
+
+nav {
+    display: flex;
+    gap: 16px
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center
+}
+
+.tabs {
+    gap: 8px;
+    flex-wrap: wrap
+}
+
+.tabs a {
+    padding: 6px 16px;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid #cbd8de;
+    color: #17242d;
+    text-decoration: none
+}
+
+.tabs a.active {
+    background: #134e5e;
+    border-color: #134e5e;
+    color: #fff
+}
+
+.stats {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0
+}
+
+.stats div {
+    flex: 1;
+    background: #fff;
+    border: 1px solid #dde5e9;
+    border-radius: 8px;
+    padding: 12px 16px
+}
+
+.stats b {
+    display: block;
+    font-size: 28px
+}
+
+.scroll {
+    overflow-x: auto
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff
+}
+
+th,
+td {
+    text-align: left;
+    padding: 10px;
+    border-bottom: 1px solid #dde5e9
+}
+
+.late td {
+    background: #fdeaea
+}
+
+.badge {
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 14px;
+    white-space: nowrap
+}
+
+.ToDo {
+    background: #e6ebee
+}
+
+.InProgress {
+    background: #fff0c2
+}
+
+.Done {
+    background: #d5f0dc
+}
+
+progress {
+    width: 90px;
+    accent-color: #1b7f79
+}
+
+.error,
+.validation-errors {
+    color: #a62b2b
+}
+
+.auth-page {
+    max-width: 380px;
+    margin: 48px auto;
+    padding: 28px 32px;
+    background: #fff;
+    border: 1px solid #dde5e9;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(19, 78, 94, .12)
+}
+
+.auth-page h1 {
+    margin-top: 0;
+    text-align: center
+}
+
+.auth-page button {
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px
+}
+
+
+header nav {
+    gap: 10px
+}
+
+header nav a {
+    padding: 6px 18px;
+    border: 1px solid #fff;
+    border-radius: 6px;
+    text-decoration: none
+}
+
+header nav a:hover {
+    background: rgba(255, 255, 255, .15)
+}
+
+header nav a[href="/register"] {
+    background: #fff;
+    color: #134e5e;
+    font-weight: 600
+}

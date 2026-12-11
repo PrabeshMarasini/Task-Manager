@@ -1,0 +1,15 @@
+@inherits LayoutComponentBase
+<header>
+    <a href="/" class="brand">Task Manager</a>
+    <AuthorizeView>
+        <Authorized>
+            <form method="post" action="/logout">
+                <AntiforgeryToken />
+                <span>@context.User.Identity?.Name</span>
+                <button>Log out</button>
+            </form>
+        </Authorized>
+        <NotAuthorized><nav><a href="/login">Log in</a> <a href="/register">Register</a></nav></NotAuthorized>
+    </AuthorizeView>
+</header>
+<main>@Body</main>

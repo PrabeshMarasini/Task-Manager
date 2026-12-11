@@ -1,0 +1,117 @@
+@page "/tasks/new"
+@page "/tasks/{Id:int}"
+@attribute [Authorize]
+@inject AppDb Db
+@inject NavigationManager Nav
+
+@if (task is null || Model is null)
+{
+    <p>Task not found.</p>
+}
+else
+{
+    <h1>@(Id is null ? "New task" : locked ? "Completed task" : "Edit task")</h1>
+    @if (locked) { <p>This task is completed and can no longer be edited.</p> }
+    <EditForm Model="Model" FormName="task" OnValidSubmit="Save">
+        <DataAnnotationsValidator /><ValidationSummary />
+        <fieldset disabled="@locked" style="border:0;padding:0;margin:0">
+        @if (isOwner)
+        {
+            <label>Title <InputText @bind-Value="Model!.Title" /></label>
+            <label>Description <InputTextArea @bind-Value="Model.Description" /></label>
+            <label>Deadline <InputDate @bind-Value="Model.Deadline" /></label>
+            <label>Assign to
+                <InputSelect @bind-Value="Model.AssigneeId">
+                    @foreach (var u in users) { <option value="@u.Id">@u.FullName</option> }
+                </InputSelect>
+            </label>
+        }
+        else
+        {
+            <h2>@task.Title</h2>
+            <p>@task.Description</p>
+            <p>Deadline: @(task.Deadline?.ToString("d MMM yyyy") ?? "none")</p>
+            <input type="hidden" name="Model.Title" value="@task.Title" />
+        }
+        <label>Status
+            <InputSelect @bind-Value="Model!.Status" oninput="if (this.value === 'Done') document.getElementById('progress').value = 100">
+                @foreach (var s in Enum.GetValues<TaskState>()) { <option value="@s">@s</option> }
+            </InputSelect>
+        </label>
+        <label>Progress (%) <InputNumber id="progress" @bind-Value="Model.Progress" /></label>
+        </fieldset>
+        @if (!locked) { <button>Save task</button> }
+    </EditForm><br>
+
+    @if (isOwner && Id is not null)
+    {
+        <form method="post" @formname="delete" @onsubmit="Delete">
+            <AntiforgeryToken />
+            <button class="danger" onclick="return confirm('Are you sure you want to delete this task?')">Delete task</button>
+        </form>
+    }
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    [CascadingParameter] HttpContext Http { get; set; } = default!;
+    [SupplyParameterFromForm(FormName = "task")] Input? Model { get; set; }
+    TaskItem? task;
+    List<User> users = [];
+    bool isOwner;
+    bool locked;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var me = Http.User.Id();
+        task = Id is null
+            ? new TaskItem { CreatorId = me, AssigneeId = me }
+            : await Db.Tasks.FirstOrDefaultAsync(t => t.Id == Id && (t.CreatorId == me || t.AssigneeId == me));
+        if (task is null) return;
+        isOwner = task.CreatorId == me;
+        // don't allow editing if task is already done
+        locked = task.Status == TaskState.Done;
+        users = await Db.Users.OrderBy(u => u.FullName).ToListAsync();
+        Model ??= new Input
+        {
+            Title = task.Title, Description = task.Description, Deadline = task.Deadline,
+            AssigneeId = task.AssigneeId, Status = task.Status, Progress = task.Progress
+        };
+    }
+
+    async Task Save()
+    {
+        if (task is null || locked) return;
+        if (isOwner)
+        {
+            if (!users.Any(u => u.Id == Model!.AssigneeId)) return;
+            task.Title = Model!.Title.Trim();
+            task.Description = Model.Description;
+            task.Deadline = Model.Deadline;
+            task.AssigneeId = Model.AssigneeId;
+        }
+        task.Status = Model!.Status;
+        task.Progress = Model.Status == TaskState.Done ? 100 : Model.Progress;
+        if (Id is null) Db.Tasks.Add(task);
+        await Db.SaveChangesAsync();
+        Nav.NavigateTo("/");
+    }
+
+    async Task Delete()
+    {
+        if (task is null || !isOwner || Id is null) return;
+        Db.Tasks.Remove(task);
+        await Db.SaveChangesAsync();
+        Nav.NavigateTo("/");
+    }
+
+    class Input
+    {
+        [Required, StringLength(150)] public string Title { get; set; } = "";
+        [StringLength(2000)] public string? Description { get; set; }
+        public DateTime? Deadline { get; set; }
+        public int AssigneeId { get; set; }
+        [EnumDataType(typeof(TaskState))] public TaskState Status { get; set; }
+        [Range(0, 100)] public int Progress { get; set; }
+    }
+}

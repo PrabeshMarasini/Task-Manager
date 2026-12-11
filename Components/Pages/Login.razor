@@ -1,0 +1,37 @@
+@page "/login"
+@inject AppDb Db
+@inject NavigationManager Nav
+
+<div class="auth-page">
+<h1>Log in</h1>
+<EditForm Model="Model" FormName="login" OnValidSubmit="Submit">
+    <DataAnnotationsValidator /><ValidationSummary />
+    <label>Email <InputText type="email" @bind-Value="Model!.Email" /></label>
+    <label>Password <InputText type="password" @bind-Value="Model.Password" /></label>
+    <button>Log in</button>
+</EditForm>
+<p class="error">@error</p>
+</div>
+
+@code {
+    [CascadingParameter] HttpContext Http { get; set; } = default!;
+    [SupplyParameterFromForm] Input? Model { get; set; }
+    string? error;
+    protected override void OnInitialized() => Model ??= new();
+
+    async Task Submit()
+    {
+        var email = Model!.Email.Trim().ToLowerInvariant();
+        var user = await Db.Users.SingleOrDefaultAsync(u => u.Email == email);
+        if (user is null || new PasswordHasher<User>().VerifyHashedPassword(user, user.PasswordHash, Model.Password) == PasswordVerificationResult.Failed)
+        { error = "Email or password is incorrect."; return; }
+        await Auth.SignIn(Http, user);
+        Nav.NavigateTo("/");
+    }
+
+    class Input
+    {
+        [Required] public string Email { get; set; } = "";
+        [Required] public string Password { get; set; } = "";
+    }
+}
