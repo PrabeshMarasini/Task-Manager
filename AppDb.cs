@@ -12,6 +12,5 @@ public class AppDb(DbContextOptions<AppDb> options) : DbContext(options)
     {
         b.Entity<TaskItem>().HasOne(t => t.Creator).WithMany().HasForeignKey(t => t.CreatorId).OnDelete(DeleteBehavior.Restrict);
         b.Entity<TaskItem>().HasOne(t => t.Assignee).WithMany().HasForeignKey(t => t.AssigneeId).OnDelete(DeleteBehavior.Restrict);
-        b.Entity<TaskItem>().Property(t => t.Deadline).HasColumnType("date");
     }
 }

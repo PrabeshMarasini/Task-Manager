@@ -226,3 +226,8 @@ header nav a[href="/register"] {
     color: #134e5e;
     font-weight: 600
 }
+
+.Overdue {
+    background: #fdd;
+    color: #a62b2b;
+}

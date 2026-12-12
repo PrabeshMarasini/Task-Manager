@@ -1,6 +1,6 @@
 namespace TaskManager;
 
-public enum TaskState { ToDo, InProgress, Done }
+public enum TaskState { ToDo, InProgress, Done, Overdue }
 
 public class User
 {

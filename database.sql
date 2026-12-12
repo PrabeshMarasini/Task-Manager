@@ -11,8 +11,8 @@ CREATE TABLE Tasks(
   Id INT IDENTITY PRIMARY KEY,
   Title NVARCHAR(150) NOT NULL,
   Description NVARCHAR(2000) NULL,
-  Deadline DATE NULL,
-  Status INT NOT NULL DEFAULT 0 CHECK (Status BETWEEN 0 AND 2),  -- 0 ToDo, 1 InProgress, 2 Done
+  Deadline DATETIME2 NULL,
+  Status INT NOT NULL DEFAULT 0 CHECK (Status BETWEEN 0 AND 3),  -- 0 ToDo, 1 InProgress, 2 Done, 3 Overdue
   Progress INT NOT NULL DEFAULT 0 CHECK (Progress BETWEEN 0 AND 100),
   CreatorId INT NOT NULL REFERENCES Users(Id),
   AssigneeId INT NOT NULL REFERENCES Users(Id),

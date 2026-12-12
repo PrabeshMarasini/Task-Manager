@@ -10,7 +10,7 @@
 }
 else
 {
-    <h1>@(Id is null ? "New task" : locked ? "Completed task" : "Edit task")</h1>
+    <h1>@(Id is null ? "New task" : locked ? "Completed task" : task.Status == TaskState.Overdue ? "Overdue task" : "Edit task")</h1>
     @if (locked) { <p>This task is completed and can no longer be edited.</p> }
     <EditForm Model="Model" FormName="task" OnValidSubmit="Save">
         <DataAnnotationsValidator /><ValidationSummary />
@@ -19,7 +19,7 @@ else
         {
             <label>Title <InputText @bind-Value="Model!.Title" /></label>
             <label>Description <InputTextArea @bind-Value="Model.Description" /></label>
-            <label>Deadline <InputDate @bind-Value="Model.Deadline" /></label>
+            <label>Deadline <InputDate Type="InputDateType.DateTimeLocal" @bind-Value="Model.Deadline" /></label>
             <label>Assign to
                 <InputSelect @bind-Value="Model.AssigneeId">
                     @foreach (var u in users) { <option value="@u.Id">@u.FullName</option> }
@@ -35,7 +35,14 @@ else
         }
         <label>Status
             <InputSelect @bind-Value="Model!.Status" oninput="if (this.value === 'Done') document.getElementById('progress').value = 100">
-                @foreach (var s in Enum.GetValues<TaskState>()) { <option value="@s">@s</option> }
+                @foreach (var s in Enum.GetValues<TaskState>().Where(s => s != TaskState.Overdue))
+                {
+                    <option value="@s">@s</option>
+                }
+                @if (task.Status == TaskState.Overdue)
+                {
+                    <option value="@TaskState.Overdue" disabled>Overdue</option>
+                }
             </InputSelect>
         </label>
         <label>Progress (%) <InputNumber id="progress" @bind-Value="Model.Progress" /></label>
@@ -92,6 +99,8 @@ else
         }
         task.Status = Model!.Status;
         task.Progress = Model.Status == TaskState.Done ? 100 : Model.Progress;
+        if (task.Deadline.HasValue && task.Deadline < DateTime.Now && task.Status != TaskState.Done)
+            task.Status = TaskState.Overdue;
         if (Id is null) Db.Tasks.Add(task);
         await Db.SaveChangesAsync();
         Nav.NavigateTo("/");

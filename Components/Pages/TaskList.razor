@@ -17,6 +17,7 @@
     <div><b>@Count(TaskState.ToDo)</b>To do</div>
     <div><b>@Count(TaskState.InProgress)</b>In progress</div>
     <div><b>@Count(TaskState.Done)</b>Done</div>
+    <div><b>@Count(TaskState.Overdue)</b>Overdue</div>
 </div>
 
 @if (tasks.Count == 0)
@@ -30,12 +31,12 @@ else
         <tr><th>Title</th><th>Assignee</th><th>Created by</th><th>Deadline</th><th>Status</th><th>Progress</th><th></th></tr>
         @foreach (var t in tasks)
         {
-            var late = t.Deadline < DateTime.Today && t.Status != TaskState.Done;
+            var late = t.Status == TaskState.Overdue;
             <tr class="@(late ? "late" : "")">
                 <td><strong>@t.Title</strong></td>
                 <td>@t.Assignee!.FullName</td>
                 <td>@t.Creator!.FullName</td>
-                <td>@t.Deadline?.ToString("d MMM yyyy") @(late ? "(overdue)" : "")</td>
+                <td>@t.Deadline?.ToString("d MMM yyyy HH:mm") @(late ? "(overdue)" : "")</td>
                 <td><span class="badge @t.Status">@Label(t.Status)</span></td>
                 <td><progress max="100" value="@t.Progress"></progress> @t.Progress%</td>
                 <td><a class="button outline" href="/tasks/@t.Id">Open</a></td>
@@ -51,16 +52,30 @@ else
     List<TaskItem> tasks = [];
     int Count(TaskState s) => tasks.Count(t => t.Status == s);
     string Tab(string? v) => Filter == v ? "active" : "";
-    static string Label(TaskState s) => s switch { TaskState.ToDo => "To do", TaskState.InProgress => "In progress", _ => "Done" };
+    static string Label(TaskState s) => s switch
+    {
+        TaskState.ToDo => "To do",
+        TaskState.InProgress => "In progress",
+        TaskState.Done => "Done",
+        _ => "Overdue"
+    };
+
 
     protected override async Task OnParametersSetAsync()
     {
         var me = Http.User.Id();
         var q = Db.Tasks.Include(t => t.Creator).Include(t => t.Assignee)
             .Where(t => t.CreatorId == me || t.AssigneeId == me);
-        // filter the tasks based on the selected tab
         if (Filter == "mine") q = q.Where(t => t.AssigneeId == me);
         if (Filter == "given") q = q.Where(t => t.CreatorId == me && t.AssigneeId != me);
         tasks = await q.OrderBy(t => t.Deadline).ToListAsync();
+
+        var now = DateTime.Now;
+        foreach (var t in tasks)
+        {
+            if (t.Deadline.HasValue && t.Deadline < now && t.Status != TaskState.Done && t.Status != TaskState.Overdue)
+                t.Status = TaskState.Overdue;
+        }
+        await Db.SaveChangesAsync();
     }
 }
